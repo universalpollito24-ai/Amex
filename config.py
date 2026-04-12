@@ -2,7 +2,7 @@ import os
 
 TOKEN = os.getenv('TELEGRAM_TOKEN', '8647458592:AAEwI0hDpqJVesI9ukP3_QTkKaUffVU8yHk')
 CHANNEL_NAME = -1003779027183
-BANNER_URL = "https://i.ibb.co/d19BWHy/IMG-20260301-153014-871.jpg"
+BANNER_URL = "https://i.ibb.co/XZvDhJpN/Picsart-26-04-12-09-16-38-334.png"
 OWNER_LINK = "https://t.me/AboutMePollixUnivers"
 REFERENCIAS_LINK = "https://t.me/YUSEPEREFES"
 
