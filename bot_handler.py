@@ -1,42 +1,53 @@
-import time
+import json
 import requests
 import telebot
-from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from config import TOKEN, CHANNEL_NAME, BANNER_URL, OWNER_LINK, REFERENCIAS_LINK
 
 bot = telebot.TeleBot(TOKEN)
+API_BASE = f"https://api.telegram.org/bot{TOKEN}"
 
-def create_keyboard():
-    keyboard = InlineKeyboardMarkup(row_width=2)
-    keyboard.add(
-        InlineKeyboardButton("𝐎𝐰𝐧𝐞𝐫", url=OWNER_LINK), 
-        InlineKeyboardButton("𝐑𝐞𝐟𝐞𝐫𝐞𝐧𝐜𝐢𝐚𝐬", url=REFERENCIAS_LINK)
-    )
-    return keyboard
+def build_keyboard_json():
+    """Teclado inline con colores nativos (Bot API 9.4) enviado como JSON raw."""
+    return {
+        "inline_keyboard": [[
+            {"text": "Owner",      "url": OWNER_LINK,      "style": "danger"},
+            {"text": "Referencias","url": REFERENCIAS_LINK, "style": "success"}
+        ]]
+    }
 
-def send_to_channel(message, keyboard):
+def send_to_channel(message, _keyboard=None):
+    keyboard = build_keyboard_json()
+
     try:
-        response = requests.get(BANNER_URL)
-        if response.status_code == 200:
-            bot.send_photo(
-                CHANNEL_NAME,
-                response.content,
-                caption=message,
-                parse_mode="html",
-                reply_markup=keyboard
+        img = requests.get(BANNER_URL, timeout=10)
+        if img.status_code == 200:
+            resp = requests.post(
+                f"{API_BASE}/sendPhoto",
+                data={
+                    "chat_id":    CHANNEL_NAME,
+                    "caption":    message,
+                    "parse_mode": "HTML",
+                    "reply_markup": json.dumps(keyboard)
+                },
+                files={"photo": ("banner.jpg", img.content, "image/jpeg")},
+                timeout=15
             )
         else:
-            bot.send_message(
-                CHANNEL_NAME,
-                message,
-                parse_mode="html",
-                reply_markup=keyboard
-            )
+            raise Exception("Banner no disponible")
     except Exception:
-        bot.send_message(
-            CHANNEL_NAME,
-            message,
-            parse_mode="html",
-            reply_markup=keyboard
+        requests.post(
+            f"{API_BASE}/sendMessage",
+            json={
+                "chat_id":      CHANNEL_NAME,
+                "text":         message,
+                "parse_mode":   "HTML",
+                "reply_markup": keyboard
+            },
+            timeout=15
         )
+
+def create_keyboard():
+    """Mantenido por compatibilidad con main.py (no se usa realmente)."""
+    return None
+    )
