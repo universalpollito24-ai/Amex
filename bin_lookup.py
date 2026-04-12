@@ -1,16 +1,11 @@
 import requests
 import concurrent.futures
-import random
-import string
 from config import API_ENDPOINTS
 
 def country_code_to_flag(code):
     if not code or len(code) != 2:
         return '🏳'
     return ''.join(chr(0x1F1E6 + ord(c) - ord('A')) for c in code.upper())
-
-def generate_batch_id():
-    return 'B' + ''.join(random.choices(string.digits, k=6))
 
 def fetch_bin_info(card_number):
     def request_api(api_base_url):
@@ -66,8 +61,8 @@ def fetch_bin_info(card_number):
                 'bank': bank.get('name', 'Unknown').upper() if isinstance(bank, dict) else 'Unknown',
                 'country': country_name.upper(),
                 'flag': flag,
-                'batch_id': generate_batch_id(),
+                'batch_id': 'B' + card_number.replace(' ', '')[:6],
                 'three_d_secure': api_data.get('threeDSecureSupport', False)
             }
     return None
-    
+                
