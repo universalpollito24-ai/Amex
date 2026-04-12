@@ -23,7 +23,7 @@ def main():
                     continue
                     
                 scheme = bin_info.get('scheme', '').lower()
-                if "american" not in scheme and "amex" not in scheme:
+                if not any(kw in scheme for kw in ["american", "amex"]):
                     print(f"⏩ Saltando esquema: {scheme}")
                     continue
                 
@@ -50,3 +50,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
